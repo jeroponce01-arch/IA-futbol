@@ -36,6 +36,7 @@ textarea{min-height:150px;resize:vertical}input,select,button{min-height:46px}bu
 
 <div class="card">
 <h2>Datos del partido</h2>
+<div class="muted" style="margin-bottom:8px">Pegá el bloque completo. Debe contener las tres secciones: EQUIPO A, EQUIPO B y H2H.</div>
 <textarea id="data" placeholder="Pegá acá el bloque que te entregue ChatGPT.
 
 Ejemplo:
@@ -97,8 +98,13 @@ H2H:
 1-1, 2-0, 0-1, 1-0, 2-2`;
 function parse(s){return s.split(',').map(x=>x.trim()).filter(Boolean).map(x=>{let m=x.match(/^(\\d+)\\s*[-:]\\s*(\\d+)$/);return m?{gf:+m[1],ga:+m[2]}:null}).filter(Boolean)}
 function extract(label,text){
- let re=new RegExp(label+'\\\\s*:?\\\\s*([^\\\\n\\\\r]+)','i'),m=text.match(re);
- return m?parse(m[1]):[];
+ const labels=["EQUIPO A","EQUIPO B","H2H"];
+ const wanted=label.toUpperCase();
+ const re=new RegExp(wanted+"\\s*:?\\s*([\\s\\S]*?)(?=\\n\\s*(?:EQUIPO A|EQUIPO B|H2H)\\s*:|$)","i");
+ const m=text.match(re);
+ if(!m)return[];
+ const cleaned=m[1].replace(/\\s+/g," ").trim();
+ return parse(cleaned);
 }
 function stats(a){
  let n=a.length,gf=a.reduce((s,x)=>s+x.gf,0),ga=a.reduce((s,x)=>s+x.ga,0),t=x=>x.gf+x.ga;
@@ -111,8 +117,11 @@ function clamp(x){return Math.max(.01,Math.min(.99,x))}
 function pct(x){return Math.round(x*100)}
 function level(p){return p>=.78?'MUY FUERTE':p>=.68?'FUERTE':p>=.58?'BUENA':'RIESGO'}
 function analyse(){
- let text=$('data').value,A=extract('EQUIPO A',text),B=extract('EQUIPO B',text),H=extract('H2H',text);
- if(A.length<5||B.length<5){$('message').textContent='No encontré suficientes resultados. Necesitás al menos 5 por equipo; idealmente 10.';return}
+ let text=$('data').value.replace(/\\r/g,""),A=extract('EQUIPO A',text),B=extract('EQUIPO B',text),H=extract('H2H',text);
+ if(A.length<5||B.length<5){
+   $('message').textContent='Faltan datos: Equipo A='+A.length+' partidos, Equipo B='+B.length+'. Pegá el bloque completo con EQUIPO A, EQUIPO B y H2H.';
+   return
+ }
  let a=stats(A),b=stats(B),h=H.length?stats(H):null;
  let s=[
  ['Gana A',clamp(.55*a.win+.25*b.loss+.20*(h?h.win:.5))],
