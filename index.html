@@ -1,156 +1,99 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b1220">
-<title>Analizador de Apuestas</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>River Plate · Temporada</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#f8fafc;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
-.app{max-width:720px;margin:auto;padding:16px}.head h1{margin:0;font-size:25px}.muted{color:#94a3b8;font-size:13px}
-.card{background:#111827;border:1px solid #293548;border-radius:16px;padding:15px;margin:12px 0}
-h2{font-size:17px;margin:0 0 9px}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
-.step{background:#172033;border-radius:10px;padding:9px;font-size:12px}.step b{display:block;font-size:14px;margin-bottom:3px}
-textarea,input,select,button{font:inherit;width:100%;border-radius:11px;border:1px solid #344155;background:#0f172a;color:#fff;padding:11px}
-textarea{min-height:150px;resize:vertical}input,select,button{min-height:46px}button{font-weight:700;cursor:pointer}.primary{background:#2563eb;border-color:#2563eb}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.result{border:1px solid #334155;border-radius:12px;padding:12px;margin-top:8px}.top{display:flex;justify-content:space-between;gap:8px}.pct{font-size:19px;font-weight:800}
-.bar{height:7px;background:#263244;border-radius:8px;overflow:hidden;margin-top:7px}.fill{height:100%;background:#60a5fa}
-.tag{display:inline-block;padding:3px 7px;border-radius:99px;background:#1e293b;font-size:11px;margin-top:7px}
-.big{font-size:22px;font-weight:800}.copybox{font-family:ui-monospace,monospace;font-size:12px;min-height:180px}
-@media(max-width:520px){.grid,.actions{grid-template-columns:1fr}.steps{grid-template-columns:1fr}}
+:root{--red:#d71920;--ink:#171717;--muted:#777;--line:#e8e8e8;--bg:#f5f5f5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#fff;padding:22px max(18px,calc((100% - 960px)/2));border-bottom:5px solid var(--red)}
+.brand{display:flex;align-items:center;gap:12px}.crest{background:var(--red);color:#fff;font-weight:900;padding:12px;border-radius:9px;font-size:14px}
+h1{font-size:21px;margin:0}header p{margin:3px 0 0;color:var(--muted);font-size:12px;letter-spacing:1px}
+main{max-width:960px;margin:22px auto;padding:0 16px 40px}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px}
+button,.tab{border:0;border-radius:9px;padding:11px 14px;font:inherit;font-weight:650;cursor:pointer}
+.tab{background:#e9e9e9;color:#333}.tab.active,button.primary{background:var(--red);color:white}
+button.secondary{background:#eee;color:#222}button.danger{background:#fff0f0;color:#b20e16}
+.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:14px}
+h2{font-size:18px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:#f4f4f4;border-radius:11px;padding:13px}.stat strong{display:block;font-size:25px}.stat span{color:var(--muted);font-size:12px}
+form .fields{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+label{display:block;font-size:12px;font-weight:700;color:#555;margin-bottom:5px}
+input,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:9px;font:inherit;background:white}
+.full{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.match{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+.matchtop,.between{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.score{text-align:center;font-size:27px;font-weight:850;margin:8px}
+.pill{font-size:11px;padding:5px 8px;border-radius:20px;background:#eee}
+.win{background:#e5f5eb;color:#187442}.draw{background:#fff5dc;color:#936500}.loss{background:#ffe8e8;color:#b20e16}
+.muted{color:var(--muted);font-size:13px}.bar{height:9px;background:#eee;border-radius:20px;overflow:hidden;margin:7px 0 13px}.bar i{display:block;height:100%;background:var(--red)}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line)}th{font-size:12px;color:var(--muted)}
+.hidden{display:none}.empty{padding:28px;text-align:center;color:var(--muted)}
+footer{text-align:center;color:#888;font-size:11px;padding:18px}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,1fr)}form .fields{grid-template-columns:1fr}.full{grid-column:auto}.panel{padding:14px}header{padding:18px}}
 </style>
 </head>
 <body>
-<div class="app">
-<div class="head">
-<h1>Analizador de Apuestas</h1>
-<div class="muted">Preparado para recibir los datos que te entregue ChatGPT.</div>
-</div>
-
-<div class="steps">
-<div class="step"><b>1. Pedime</b>Los últimos 10 y H2H.</div>
-<div class="step"><b>2. Copiá</b>El bloque que te entregue.</div>
-<div class="step"><b>3. Pegá</b>Y tocá Analizar.</div>
-</div>
-
-<div class="card">
-<h2>Datos del partido</h2>
-<div class="muted" style="margin-bottom:8px">Pegá el bloque completo. Debe contener las tres secciones: EQUIPO A, EQUIPO B y H2H.</div>
-<textarea id="data" placeholder="Pegá acá el bloque que te entregue ChatGPT.
-
-Ejemplo:
-EQUIPO A: River
-2-0, 1-1, 3-0, 0-1, 2-1...
-
-EQUIPO B: Boca
-1-0, 1-1, 0-2, 2-0...
-
-H2H:
-1-1, 2-0, 0-1..."></textarea>
-</div>
-
-<div class="card">
-<h2>Cuota que querés evaluar</h2>
-<div class="grid">
-<label class="muted">Cuota<input id="odd" type="number" min="1.01" step=".01" placeholder="1.50"></label>
-<label class="muted">Mercado
-<select id="market">
-<option value="">Seleccionar</option>
-<option>Gana A</option><option>Gana B</option>
-<option>Doble oportunidad A/Empate</option>
-<option>Doble oportunidad B/Empate</option>
-<option>Más de 0.5 goles</option><option>Más de 1.5 goles</option>
-<option>Más de 2.5 goles</option><option>Menos de 3.5 goles</option>
-<option>Ambos marcan</option><option>Clean sheet A</option><option>Clean sheet B</option>
-</select></label>
-</div>
-</div>
-
-<div class="actions">
-<button class="primary" id="analyze">Analizar datos</button>
-<button id="example">Cargar ejemplo</button>
-</div>
-<div id="message" class="muted" style="margin:12px 2px" aria-live="polite"></div>
-<div id="results"></div>
-
-<div class="card">
-<h2>Formato para pedírmelo a ChatGPT</h2>
-<textarea readonly class="copybox">Analizame [EQUIPO A] vs [EQUIPO B].
-Buscá los últimos 10 partidos de cada equipo y los últimos enfrentamientos directos.
-Dámelos en formato listo para copiar en mi app:
-EQUIPO A: GF-GC separados por coma
-EQUIPO B: GF-GC separados por coma
-H2H: GF-GC separados por coma
-Además incluí las cuotas que te pase y analizá las apuestas más acordes.</textarea>
-</div>
-</div>
-
+<header><div class="brand"><div class="crest">CARP</div><div><h1>RIVER PLATE</h1><p>REGISTRO ESTADÍSTICO · TEMPORADA <span id="year"></span></p></div></div></header>
+<main>
+<nav>
+<button class="tab active" data-tab="resumen">Resumen</button><button class="tab" data-tab="partidos">Partidos</button><button class="tab" data-tab="cargar">+ Cargar partido</button><button class="tab" data-tab="copas">Competencias</button>
+</nav>
+<section id="resumen">
+<div class="grid" id="stats"></div>
+<div class="panel"><h2>Balance de la temporada</h2><div id="balance"></div></div>
+<div class="panel"><h2>Goleadores del año</h2><div id="scorers" class="muted">Todavía no hay goleadores registrados.</div></div>
+<div class="panel"><h2>Últimos partidos</h2><div id="recent" class="muted">Todavía no hay partidos.</div></div>
+</section>
+<section id="partidos" class="hidden"><div class="panel"><h2>Historial de partidos</h2><div id="matches"></div></div></section>
+<section id="cargar" class="hidden">
+<div class="panel"><h2 id="formTitle">Registrar partido</h2>
+<form id="matchForm"><div class="fields">
+<div><label>Rival *</label><input id="rival" required placeholder="Ej. Boca Juniors"></div>
+<div><label>Fecha *</label><input id="date" type="date" required></div>
+<div><label>Goles de River *</label><input id="gf" type="number" min="0" step="1" value="0" required></div>
+<div><label>Goles del rival *</label><input id="ga" type="number" min="0" step="1" value="0" required></div>
+<div><label>Entrenador</label><input id="coach" placeholder="Nombre del DT"></div>
+<div><label>Competencia</label><select id="competition"><option>Liga Profesional</option><option>Copa Argentina</option><option>Copa Libertadores</option><option>Copa Sudamericana</option><option>Supercopa</option><option>Mundial de Clubes</option><option>Amistoso</option><option>Otra</option></select></div>
+<div class="full"><label>Quiénes marcaron (separados por coma; repetir nombre si hizo más de un gol)</label><input id="scorersInput" placeholder="Ej. Colidio, Borja, Colidio"></div>
+</div><div class="actions"><button class="primary" type="submit">Guardar partido</button><button class="secondary" type="button" id="cancelEdit">Cancelar</button></div></form></div>
+</section>
+<section id="copas" class="hidden"><div class="panel"><h2>Competencias disputadas</h2>
+<form id="compForm"><div class="fields"><div><label>Competencia</label><input id="compName" required placeholder="Ej. Copa Libertadores"></div><div><label>Hasta dónde llegó River</label><input id="compStage" required placeholder="Ej. Semifinal"></div></div><div class="actions"><button class="primary">Agregar competencia</button></div></form><div id="competitionsList"></div></div></section>
+<div class="panel"><div class="between"><div><strong>Respaldo de datos</strong><div class="muted">Los registros se guardan en este navegador.</div></div><div class="actions"><button class="secondary" id="export">Exportar JSON</button><label class="tab" for="importFile">Importar JSON</label><input id="importFile" type="file" accept="application/json" style="display:none"></div></div></div>
+<footer>RIVER PLATE · EL MÁS GRANDE</footer>
+</main>
 <script>
+const KEY='riverTemporadaApp_v1';
+let data=JSON.parse(localStorage.getItem(KEY)||'{"matches":[],"competitions":[]}'), editIndex=null;
 const $=id=>document.getElementById(id);
-const example=`EQUIPO A: River
-2-0, 1-1, 3-0, 0-1, 2-1, 1-0, 2-2, 3-1, 0-0, 2-0
-
-EQUIPO B: Boca
-1-0, 1-1, 0-2, 2-0, 1-0, 2-1, 0-0, 1-2, 3-0, 1-1
-
-H2H:
-1-1, 2-0, 0-1, 1-0, 2-2`;
-function parse(s){return s.split(',').map(x=>x.trim()).filter(Boolean).map(x=>{let m=x.match(/^(\\d+)\\s*[-:]\\s*(\\d+)$/);return m?{gf:+m[1],ga:+m[2]}:null}).filter(Boolean)}
-function extract(label,text){
- const labels=["EQUIPO A","EQUIPO B","H2H"];
- const wanted=label.toUpperCase();
- const re=new RegExp(wanted+"\\s*:?\\s*([\\s\\S]*?)(?=\\n\\s*(?:EQUIPO A|EQUIPO B|H2H)\\s*:|$)","i");
- const m=text.match(re);
- if(!m)return[];
- const cleaned=m[1].replace(/\\s+/g," ").trim();
- return parse(cleaned);
+$('year').textContent=new Date().getFullYear();
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function result(m){return m.gf>m.ga?'Victoria':m.gf===m.ga?'Empate':'Derrota'}
+function badge(m){return m.gf>m.ga?'win':m.gf===m.ga?'draw':'loss'}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function matchHTML(m,i){return `<article class="match"><div class="matchtop"><span class="pill ${badge(m)}">${result(m)}</span><span class="muted">${esc(m.date)}</span></div><h3>River Plate vs. ${esc(m.rival)}</h3><div class="score">${m.gf} - ${m.ga}</div><div class="muted">Competencia: ${esc(m.comp)} · Entrenador: ${esc(m.coach||'Sin registrar')}</div><div class="muted">Goleadores: ${esc((m.scorers||[]).join(', ')||'Sin registrar')}</div><div class="actions"><button class="secondary" onclick="editMatch(${i})">Editar</button><button class="danger" onclick="deleteMatch(${i})">Eliminar</button></div></article>`}
+function render(){
+ const ms=data.matches,w=ms.filter(m=>m.gf>m.ga).length,d=ms.filter(m=>m.gf===m.ga).length,l=ms.length-w-d,g=ms.reduce((a,m)=>a+m.gf,0),ga=ms.reduce((a,m)=>a+m.ga,0),pts=w*3+d;
+ const stats=[['Partidos',ms.length],['Victorias',w],['Empates',d],['Derrotas',l],['Goles a favor',g],['Goles en contra',ga],['Puntos',pts],['Efectividad',ms.length?(pts/(ms.length*3)*100).toFixed(1)+'%':'0%']];
+ $('stats').innerHTML=stats.map(x=>`<div class="stat"><strong>${x[1]}</strong><span>${x[0]}</span></div>`).join('');
+ $('balance').innerHTML=[['Victorias',w,'#249b61'],['Empates',d,'#d5a329'],['Derrotas',l,'#d71920']].map(([n,v,c])=>`<div class="between"><span>${n}</span><b>${v}</b></div><div class="bar"><i style="width:${ms.length?v/ms.length*100:0}%;background:${c}"></i></div>`).join('')+`<div class="between"><span>Promedio de goles por partido</span><b>${ms.length?(g/ms.length).toFixed(2):'0.00'}</b></div>`;
+ const scorers={};ms.forEach(m=>(m.scorers||[]).forEach(s=>scorers[s]=(scorers[s]||0)+1));
+ const sorted=Object.entries(scorers).sort((a,b)=>b[1]-a[1]);
+ $('scorers').innerHTML=sorted.length?'<table><tbody>'+sorted.map(([n,v],i)=>`<tr><td>${i+1}. ${esc(n)}</td><td><b>${v} goles</b></td></tr>`).join('')+'</tbody></table>':'Todavía no hay goleadores registrados.';
+ $('recent').innerHTML=ms.length?ms.slice(-3).reverse().map(m=>`<div class="between"><span>River vs. ${esc(m.rival)}<br><small class="muted">${esc(m.date)} · ${esc(m.comp)}</small></span><b>${m.gf} - ${m.ga}</b></div><hr style="border:0;border-top:1px solid #eee">`).join(''):'Todavía no hay partidos.';
+ $('matches').innerHTML=ms.length?ms.map((m,i)=>({m,i})).reverse().map(x=>matchHTML(x.m,x.i)).join(''):'<div class="empty">Todavía no hay partidos registrados.</div>';
+ $('competitionsList').innerHTML=data.competitions.length?data.competitions.map((c,i)=>`<article class="match"><div class="between"><b>${esc(c.name)}</b><button class="danger" onclick="deleteCompetition(${i})">Eliminar</button></div><span class="pill">${esc(c.stage)}</span></article>`).join(''):'<p class="muted">Todavía no hay competencias registradas.</p>';
 }
-function stats(a){
- let n=a.length,gf=a.reduce((s,x)=>s+x.gf,0),ga=a.reduce((s,x)=>s+x.ga,0),t=x=>x.gf+x.ga;
- return {n,win:a.filter(x=>x.gf>x.ga).length/n,draw:a.filter(x=>x.gf===x.ga).length/n,loss:a.filter(x=>x.gf<x.ga).length/n,
- over05:a.filter(x=>t(x)>=1).length/n,over15:a.filter(x=>t(x)>=2).length/n,over25:a.filter(x=>t(x)>=3).length/n,
- under35:a.filter(x=>t(x)<=3).length/n,btts:a.filter(x=>x.gf>0&&x.ga>0).length/n,
- clean:a.filter(x=>x.ga===0).length/n,avgGF:gf/n,avgGA:ga/n};
-}
-function clamp(x){return Math.max(.01,Math.min(.99,x))}
-function pct(x){return Math.round(x*100)}
-function level(p){return p>=.78?'MUY FUERTE':p>=.68?'FUERTE':p>=.58?'BUENA':'RIESGO'}
-function analyse(){
- let text=$('data').value.replace(/\\r/g,""),A=extract('EQUIPO A',text),B=extract('EQUIPO B',text),H=extract('H2H',text);
- if(A.length<5||B.length<5){
-   $('message').textContent='Faltan datos: Equipo A='+A.length+' partidos, Equipo B='+B.length+'. Pegá el bloque completo con EQUIPO A, EQUIPO B y H2H.';
-   return
- }
- let a=stats(A),b=stats(B),h=H.length?stats(H):null;
- let s=[
- ['Gana A',clamp(.55*a.win+.25*b.loss+.20*(h?h.win:.5))],
- ['Gana B',clamp(.55*b.win+.25*a.loss+.20*(h?h.loss:.5))],
- ['Doble oportunidad A/Empate',clamp(.70*(a.win+a.draw)+.20*b.loss+.10*(h?h.win+h.draw:.5))],
- ['Doble oportunidad B/Empate',clamp(.70*(b.win+b.draw)+.20*a.loss+.10*(h?h.loss+h.draw:.5))],
- ['Más de 0.5 goles',clamp(.45*a.over05+.45*b.over05+.10*(h?h.over05:.5))],
- ['Más de 1.5 goles',clamp(.45*a.over15+.45*b.over15+.10*(h?h.over15:.5))],
- ['Más de 2.5 goles',clamp(.45*a.over25+.45*b.over25+.10*(h?h.over25:.5))],
- ['Menos de 3.5 goles',clamp(.45*a.under35+.45*b.under35+.10*(h?h.under35:.5))],
- ['Ambos marcan',clamp(.45*a.btts+.45*b.btts+.10*(h?h.btts:.5))],
- ['Clean sheet A',clamp(.45*a.clean+.45*b.loss+.10*(h?h.loss:.5))],
- ['Clean sheet B',clamp(.45*b.clean+.45*a.loss+.10*(h?h.win:.5))]
- ].sort((x,y)=>y[1]-x[1]);
- let odd=parseFloat($('odd').value),implied=odd>1?1/odd:null,chosen=$('market').value;
- let html='<div class="card"><h2>Resultado</h2><div class="big">'+s[0][0]+' — '+pct(s[0][1])+'%</div><div class="muted">Mejor opción según los datos cargados.</div></div>';
- html+='<div class="card"><h2>Ranking completo</h2>';
- s.forEach((x,i)=>{
-  let value=implied?x[1]-implied:null;
-  html+=`<div class="result"><div class="top"><strong>${i+1}. ${x[0]}</strong><span class="pct">${pct(x[1])}%</span></div><div class="bar"><div class="fill" style="width:${pct(x[1])}%"></div></div><span class="tag">${level(x[1])}</span>${implied?`<div class="muted" style="margin-top:7px">Cuota ${odd.toFixed(2)} · implícita ${pct(implied)}% · diferencia ${value>=0?'+':''}${pct(value)} pp</div>`:''}</div>`;
- });
- html+='</div>';
- if(chosen&&implied){
-  let c=s.find(x=>x[0]===chosen);if(c){let v=c[1]-implied;html+=`<div class="card"><h2>Tu cuota</h2><strong>${c[0]} — ${pct(c[1])}%</strong><div class="muted" style="margin-top:6px">Cuota ${odd.toFixed(2)} · implícita ${pct(implied)}% · ${v>=0?'valor estadístico positivo':'valor estadístico negativo'} (${v>=0?'+':''}${pct(v)} pp)</div></div>`}
- }
- $('results').innerHTML=html;
- $('message').textContent=`Detectados: A=${A.length}, B=${B.length}, H2H=${H.length}.`;
-}
-$('analyze').onclick=analyse;$('example').onclick=()=>{$('data').value=example;$('message').textContent='Ejemplo cargado.'};
-</script>
-</body>
-</html>
+function showTab(tab){document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!==tab));document.querySelectorAll('.tab[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab))}
+document.querySelectorAll('.tab[data-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$('matchForm').onsubmit=e=>{e.preventDefault();let m={rival:$('rival').value.trim(),date:$('date').value,gf:+$('gf').value,ga:+$('ga').value,coach:$('coach').value.trim(),comp:$('competition').value,scorers:$('scorersInput').value.split(',').map(s=>s.trim()).filter(Boolean)};if(!m.rival||m.gf<0||m.ga<0)return;if(editIndex===null)data.matches.push(m);else data.matches[editIndex]=m;editIndex=null;$('matchForm').reset();$('gf').value=0;$('ga').value=0;$('formTitle').textContent='Registrar partido';save();showTab('partidos')};
+window.editMatch=i=>{let m=data.matches[i];editIndex=i;$('rival').value=m.rival;$('date').value=m.date;$('gf').value=m.gf;$('ga').value=m.ga;$('coach').value=m.coach;$('competition').value=m.comp;$('scorersInput').value=(m.scorers||[]).join(', ');$('formTitle').textContent='Editar partido';showTab('cargar')};
+window.deleteMatch=i=>{if(confirm('¿Eliminar este partido?')){data.matches.splice(i,1);save()}};
+$('cancelEdit').onclick=()=>{editIndex=null;$('matchForm').reset();$('gf').value=0;$('ga').value=0;$('formTitle').textContent='Registrar partido';showTab('partidos')};
+$('compForm').onsubmit=e=>{e.preventDefault();data.competitions.push({name:$('compName').value.trim(),stage:$('compStage').value.trim()});$('compForm').reset();save()};
+window.deleteCompetition=i=>{if(confirm('¿Eliminar esta competencia?')){data.competitions.splice(i,1);save()}};
+$('export').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='river-temporada-respaldo.json';a.click();URL.revokeObjectURL(a.href)};
+$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d.matches)||!Array.isArray(d.competitions))throw Error();if(confirm('Esto reemplazará los datos actuales. ¿Continuar?')){data=d;save()}}catch{alert('El archivo no tiene un respaldo válido.')}e.target.value=''};
+render();
+</script></body></html>

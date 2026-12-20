@@ -1,0 +1,19 @@
+RIVER PLATE - REGISTRO DE TEMPORADA
+
+Cómo usar:
+1. Descomprimí el ZIP.
+2. Abrí index.html en un navegador (Chrome, Safari, Firefox o Edge).
+3. Cargá partidos y competencias.
+
+Funciones:
+- Registro de rival, fecha, resultado, entrenador, goleadores y competencia.
+- Estadísticas automáticas: partidos, victorias, empates, derrotas, goles, puntos y efectividad.
+- Tabla de goleadores.
+- Registro de competencias e instancia alcanzada.
+- Edición y eliminación de partidos.
+- Guardado automático en el navegador mediante localStorage.
+- Exportar e importar un respaldo JSON.
+
+Importante:
+Los datos quedan guardados en el navegador y dispositivo donde se usa la app.
+Usá "Exportar JSON" periódicamente para tener una copia de seguridad.
